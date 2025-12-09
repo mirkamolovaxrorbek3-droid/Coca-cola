@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coca‑Cola Yangi yil aksiyasi 🎄</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav style="margin-bottom:20px;">
+    <button onclick="showPage('home')">🏠 Home</button>
+    <button onclick="showPage('codes')">📝 Kodlar</button>
+    <button onclick="showPage('prizes')">🎁 Yutuqlar</button>
+    <button onclick="showPage('shop')">🛒 Magazin</button>
+    <button onclick="showPage('profile')">👤 Profil</button>
+</nav>
+
+<!-- Page 1: Home -->
+<div id="home" class="page active">
+<h1>🎄 Coca‑Cola Yangi yil aksiyasi 🎁</h1>
+<p>Ishtirok etish uchun “Kod yuborish” tugmasini bosing va sovrin yutib oling!</p>
+<button id="sendCodeBtn">Kod yuborish</button>
+</div>
+
+<!-- Page 2: Kodlar -->
+<div id="codes" class="page">
+<h2>📝 Sizning kodlaringiz</h2>
+<ul id="userCodes">
+    <li>Hali kod yuborilmadi</li>
+</ul>
+</div>
+
+<!-- Page 3: Yutuqlar / Zakazlar -->
+<div id="prizes" class="page">
+<h2>🎁 Siz yutgan sovrinlar</h2>
+<ul id="userPrizes">
+    <li>Hali sovrin yo'q</li>
+</ul>
+</div>
+
+<!-- Page 4: Magazin -->
+<div id="shop" class="page">
+<h2>🛒 Magazin</h2>
+<p>Tangalarni sovrinlarga almashtiring:</p>
+<ul>
+    <li>200 tanga → Bokal 🍷</li>
+    <li>300 tanga → Ayiqcha 🧸</li>
+    <li>400 tanga → Futbolka 🎽</li>
+    <li>1000 tanga → Super sovrin 🎉</li>
+</ul>
+</div>
+
+<!-- Page 5: Profil -->
+<div id="profile" class="page">
+<h2>👤 Profil</h2>
+<p id="profileInfo">Tangalar: 0<br>Sovrinlar: Hali yo'q</p>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+// Sahifalar orasida o'tish
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// Mini-app ma'lumotlar
+let userCodes = [];
+let userPrizes = [];
+let userCoins = 0;
+
+// Kod yuborish tugmasi
+document.getElementById("sendCodeBtn").addEventListener("click",()=>{
+    const code = generateCode();
+    userCodes.push(code);
+    updateCodes();
+    showPage('home');
+    alert(`Sizning kodingiz: ${code}\n10 soniya kuting, sovrin va 20 tanga yutiladi!`);
+    
+    // 10 soniyadan keyin sovrin va tanga
+    setTimeout(()=>{
+        const prize = randomPrize();
+        userPrizes.push(prize);
+        userCoins += 20;
+        updatePrizes();
+        updateProfile();
+        alert(`Tabriklaymiz! Siz yutdingiz: ${prize} va 20 tanga 🎁`);
+    },10000);
+});
+
+// Kod generator
+function generateCode(length=8){
+    const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code='';
+    for(let i=0;i<length;i++){ code+=chars.charAt(Math.floor(Math.random()*chars.length)); }
+    return code;
+}
+
+// Sovrinlar
+const PRIZES = [
+    "2.5 Fanta + Coca‑Cola",
+    "60 kun Yandex Plus",
+    "100% chegirma iPhone 16 ProMax",
+    "Futbolka 🎽",
+    "Ayiqcha 🧸",
+    "Bokal 🍷"
+];
+function randomPrize(){
+    return PRIZES[Math.floor(Math.random()*PRIZES.length)];
+}
+
+// Yangilash funksiyalari
+function updateCodes(){
+    const ul = document.getElementById("userCodes");
+    ul.innerHTML = "";
+    userCodes.forEach(c=>{
+        const li = document.createElement("li");
+        li.textContent = c;
+        ul.appendChild(li);
+    });
+}
+function updatePrizes(){
+    const ul = document.getElementById("userPrizes");
+    ul.innerHTML = "";
+    userPrizes.forEach(p=>{
+        const li = document.createElement("li");
+        li.textContent = p;
+        ul.appendChild(li);
+    });
+}
+function updateProfile(){
+    document.getElementById("profileInfo").innerHTML = `Tangalar: ${userCoins}<br>Sovrinlar: ${userPrizes.join(", ") || "Hali yo'q"}`;
+}
+</script>
+
+</body>
+</html>
